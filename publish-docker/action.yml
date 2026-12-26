@@ -93,6 +93,6 @@ runs:
           false) CACHE_FLAG="--no-cache" ;;
           *) echo "Invalid cache value '$DOCKER_CACHE'; expected 'true' or 'false'." >&2; exit 1 ;;
         esac
-        CMD="docker buildx build $CACHE_FLAG --platform ${{ inputs.platforms }} ${{ env.DOCKER_TAGS }} --push . -f ${{inputs.docker_file}}"
+        CMD="docker buildx build $CACHE_FLAG --provenance=false --sbom=false --platform ${{ inputs.platforms }} ${{ env.DOCKER_TAGS }} --push . -f ${{inputs.docker_file}}"
         echo "Running command: $CMD"
         $CMD
