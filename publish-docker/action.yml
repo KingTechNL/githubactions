@@ -89,7 +89,7 @@ runs:
         DOCKER_CACHE: ${{ inputs.cache }}
       run: |
         case "$DOCKER_CACHE" in
-          true) CACHE_FLAG="" ;;
+          true) CACHE_FLAG="--cache-from type=gha --cache-to type=gha,mode=max" ;;
           false) CACHE_FLAG="--no-cache" ;;
           *) echo "Invalid cache value '$DOCKER_CACHE'; expected 'true' or 'false'." >&2; exit 1 ;;
         esac
