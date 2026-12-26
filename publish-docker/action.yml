@@ -21,6 +21,14 @@ inputs:
     description: "name of the dockerfile to use. Default: Dockerfile"
     required: false
     default: "Dockerfile"
+  cache:
+    description: "Whether to use the Docker build cache"
+    required: false
+    default: "false"
+  platforms:
+    description: "Target platforms for the Docker build"
+    required: false
+    default: "linux/amd64,linux/arm64"
 
 runs:
   using: "composite"
@@ -74,7 +82,25 @@ runs:
         echo complete tag parameter: $TAGS
         echo "DOCKER_TAGS=$TAGS" >> $GITHUB_ENV
 
+    # Force Docker to use IPv4 by disabling IPv6
+    - name: Force IPv4 for Docker Hub
+      shell: bash
+      run: |
+        sudo sysctl -w net.ipv6.conf.all.disable_ipv6=1
+        sudo sysctl -w net.ipv6.conf.default.disable_ipv6=1
+
+
     # Build and publish the docker image
     - name: docker build
       shell: bash
-      run: docker buildx build --no-cache --platform linux/amd64,linux/arm64 ${{ env.DOCKER_TAGS }} --push . -f ${{inputs.docker_file}}
+      env:
+        DOCKER_CACHE: ${{ inputs.cache }}
+      run: |
+        case "$DOCKER_CACHE" in
+          true) CACHE_FLAG="--cache-from type=gha --cache-to type=gha,mode=max" ;;
+          false) CACHE_FLAG="--no-cache" ;;
+          *) echo "Invalid cache value '$DOCKER_CACHE'; expected 'true' or 'false'." >&2; exit 1 ;;
+        esac
+        CMD="docker buildx build $CACHE_FLAG --provenance=false --sbom=false --platform ${{ inputs.platforms }} ${{ env.DOCKER_TAGS }} --push . -f ${{inputs.docker_file}}"
+        echo "Running command: $CMD"
+        $CMD
