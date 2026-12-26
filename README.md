@@ -15,7 +15,8 @@ A collection of reusable GitHub Actions designed to standardize and streamline C
 
 ## Documentation
 
-Full documentation with detailed examples is available at **[actions.kingtech.nl](https://actions.kingtech.nl/)**
+Full documentation with detailed examples is available at **[actions.kingtech.nl](https://actions.kingtech.nl/)**.
+This documentation is built using the **docusaurus-build** and **deploy-pages** actions.
 
 ## Quick Start
 
