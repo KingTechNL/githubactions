@@ -82,6 +82,14 @@ runs:
         echo complete tag parameter: $TAGS
         echo "DOCKER_TAGS=$TAGS" >> $GITHUB_ENV
 
+    # Force Docker to use IPv4 by disabling IPv6
+    - name: Force IPv4 for Docker Hub
+      shell: bash
+      run: |
+        sudo sysctl -w net.ipv6.conf.all.disable_ipv6=1
+        sudo sysctl -w net.ipv6.conf.default.disable_ipv6=1
+
+
     # Build and publish the docker image
     - name: docker build
       shell: bash
